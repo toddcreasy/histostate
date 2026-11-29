@@ -1,9 +1,9 @@
 output "bucket" {
-  value = aws_s3_bucket.batch.bucket
+  value = module.bucket.bucket
 }
 
 output "ecr_repository_url" {
-  value = aws_ecr_repository.training.repository_url
+  value = module.ecr.repository_url
 }
 
 output "job_queues" {
@@ -16,7 +16,7 @@ output "env" {
     "AWS_REGION=${local.region}",
     "AWS_BATCH_GPU_QUEUE=${aws_batch_job_queue.this["gpu-spot"].name}",
     "AWS_BATCH_CPU_QUEUE=${aws_batch_job_queue.this["cpu-spot"].name}",
-    "AWS_S3_WORKDIR=s3://${aws_s3_bucket.batch.bucket}/work",
-    "AWS_S3_OUTDIR=s3://${aws_s3_bucket.batch.bucket}/results",
+    "AWS_S3_WORKDIR=s3://${module.bucket.bucket}/work",
+    "AWS_S3_OUTDIR=s3://${module.bucket.bucket}/results",
   ])
 }

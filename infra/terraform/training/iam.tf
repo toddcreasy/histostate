@@ -32,7 +32,7 @@ data "aws_iam_policy_document" "instance_bucket" {
   statement {
     sid       = "ListBucket"
     actions   = ["s3:ListBucket", "s3:GetBucketLocation"]
-    resources = [aws_s3_bucket.batch.arn]
+    resources = [module.bucket.arn]
   }
   statement {
     sid = "ReadWriteObjects"
@@ -43,7 +43,7 @@ data "aws_iam_policy_document" "instance_bucket" {
       "s3:AbortMultipartUpload",
       "s3:ListMultipartUploadParts",
     ]
-    resources = ["${aws_s3_bucket.batch.arn}/*"]
+    resources = ["${module.bucket.arn}/*"]
   }
 }
 
