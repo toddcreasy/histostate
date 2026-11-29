@@ -1,65 +1,42 @@
 # One bucket for Nextflow: work/ is its scratch space (expires after 30 days) and results/ holds
-# checkpoints, logs, and trace files. Private, TLS only. Not versioned: results are written once
-# per run and the final model is also a GitHub release asset.
+# checkpoints, logs, and trace files. Private and TLS only (the shared private-bucket module). Not
+# versioned: results are written once per run and the final model is also a GitHub release asset.
 
 data "aws_caller_identity" "current" {}
 
-resource "aws_s3_bucket" "batch" {
-  bucket = "${local.name}-batch-${data.aws_caller_identity.current.account_id}"
+module "bucket" {
+  source = "git::https://github.com/toddcreasy/project-template.git//modules/private-bucket?ref=modules-v1.0.0"
+
+  name = "${local.name}-batch-${data.aws_caller_identity.current.account_id}"
 }
 
-resource "aws_s3_bucket_public_access_block" "batch" {
-  bucket                  = aws_s3_bucket.batch.id
-  block_public_acls       = true
-  block_public_policy     = true
-  ignore_public_acls      = true
-  restrict_public_buckets = true
+moved {
+  from = aws_s3_bucket.batch
+  to   = module.bucket.aws_s3_bucket.this
 }
 
-resource "aws_s3_bucket_ownership_controls" "batch" {
-  bucket = aws_s3_bucket.batch.id
-  rule {
-    object_ownership = "BucketOwnerEnforced"
-  }
+moved {
+  from = aws_s3_bucket_public_access_block.batch
+  to   = module.bucket.aws_s3_bucket_public_access_block.this
 }
 
-# trivy:ignore:AWS-0132 SSE-S3 rather than a customer managed key ($1/month); the bucket is private and TLS only.
-resource "aws_s3_bucket_server_side_encryption_configuration" "batch" {
-  bucket = aws_s3_bucket.batch.id
-  rule {
-    apply_server_side_encryption_by_default {
-      sse_algorithm = "AES256"
-    }
-  }
+moved {
+  from = aws_s3_bucket_ownership_controls.batch
+  to   = module.bucket.aws_s3_bucket_ownership_controls.this
 }
 
-# Refuse any request that isn't over TLS.
-data "aws_iam_policy_document" "batch_tls_only" {
-  statement {
-    sid       = "DenyInsecureTransport"
-    effect    = "Deny"
-    actions   = ["s3:*"]
-    resources = [aws_s3_bucket.batch.arn, "${aws_s3_bucket.batch.arn}/*"]
-    principals {
-      type        = "*"
-      identifiers = ["*"]
-    }
-    condition {
-      test     = "Bool"
-      variable = "aws:SecureTransport"
-      values   = ["false"]
-    }
-  }
+moved {
+  from = aws_s3_bucket_server_side_encryption_configuration.batch
+  to   = module.bucket.aws_s3_bucket_server_side_encryption_configuration.this
 }
 
-resource "aws_s3_bucket_policy" "batch" {
-  bucket     = aws_s3_bucket.batch.id
-  policy     = data.aws_iam_policy_document.batch_tls_only.json
-  depends_on = [aws_s3_bucket_public_access_block.batch]
+moved {
+  from = aws_s3_bucket_policy.batch
+  to   = module.bucket.aws_s3_bucket_policy.this
 }
 
 resource "aws_s3_bucket_lifecycle_configuration" "batch" {
-  bucket = aws_s3_bucket.batch.id
+  bucket = module.bucket.id
   rule {
     id     = "expire-work"
     status = "Enabled"

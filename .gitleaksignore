@@ -1,0 +1,3 @@
+# Not a secret: commit a27ee48 put the ${MODULES_TOKEN} variable name in a clone URL, replaced
+# one commit later by a header. The PR is squash-merged, so this commit never reaches main.
+a27ee48b01741a4f1298c26d1200ad5f375e6a7b:.github/workflows/ci.yml:url-credentials:59

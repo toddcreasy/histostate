@@ -1,5 +1,7 @@
 # Runs against a mocked AWS provider: no credentials, no real resources.
 #   terraform test
+# The bucket's public-access, TLS, and ECR settings come from project-template's shared modules,
+# which test them there.
 
 mock_provider "aws" {
   mock_data "aws_caller_identity" {
@@ -50,30 +52,6 @@ variables {
   account_id = "123456789012"
 }
 
-run "bucket_blocks_all_public_access" {
-  command = plan
-  assert {
-    condition = alltrue([
-      aws_s3_bucket_public_access_block.batch.block_public_acls,
-      aws_s3_bucket_public_access_block.batch.block_public_policy,
-      aws_s3_bucket_public_access_block.batch.ignore_public_acls,
-      aws_s3_bucket_public_access_block.batch.restrict_public_buckets,
-    ])
-    error_message = "The batch bucket must block every kind of public access."
-  }
-}
-
-run "bucket_refuses_plain_http" {
-  command = plan
-  assert {
-    condition = (
-      data.aws_iam_policy_document.batch_tls_only.statement[0].effect == "Deny" &&
-      one(data.aws_iam_policy_document.batch_tls_only.statement[0].condition).variable == "aws:SecureTransport"
-    )
-    error_message = "The batch bucket policy must deny requests that aren't over TLS."
-  }
-}
-
 run "work_dir_expires_after_30_days" {
   command = plan
   assert {
@@ -82,17 +60,6 @@ run "work_dir_expires_after_30_days" {
       r.status == "Enabled" && one(r.filter).prefix == "work/" && one(r.expiration).days == 30
     ])
     error_message = "Nextflow's work/ prefix must expire after 30 days."
-  }
-}
-
-run "ecr_tags_immutable_and_scanned" {
-  command = plan
-  assert {
-    condition = (
-      aws_ecr_repository.training.image_tag_mutability == "IMMUTABLE" &&
-      aws_ecr_repository.training.image_scanning_configuration[0].scan_on_push
-    )
-    error_message = "ECR tags must be immutable (a tag is a git commit) and images scanned on push."
   }
 }
 
