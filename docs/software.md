@@ -47,7 +47,7 @@ Not used on purpose:
 
 ## Website
 
-[histostate.pilotbio.io](https://histostate.pilotbio.io), in `frontend/` and `infra/terraform/site/`.
+In `frontend/` and `infra/terraform/site/`.
 
 | Tool | What it is | What it does here | Why this one | Passed over, and why |
 |---|---|---|---|---|

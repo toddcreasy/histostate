@@ -1,6 +1,6 @@
 # frontend
 
-The website at https://histostate.pilotbio.io: a Next.js static export that runs the trained CNN
+The website: a Next.js static export that runs the trained CNN
 (convolutional neural network) in the visitor's browser with ONNX (Open Neural Network Exchange)
 Runtime Web. Nothing is uploaded; there is no server.
 

@@ -242,7 +242,7 @@ not how smooth the path was.
 
 ## 11. Put it in a browser
 
-The site at [histostate.pilotbio.io](https://histostate.pilotbio.io) runs the final model in the
+The site in `frontend/` runs the final model in the
 visitor's browser, so there is no server. The point was the same answer as `histostate ask`, and
 two steps stand between a file and the model: the model itself and the resize to 64x64.
 
@@ -282,5 +282,4 @@ used clicks and uploads, never a drag from the page.
 Everything above runs on a laptop. `scripts/stage3_cnn.py` picks a CUDA (NVIDIA) GPU, then an
 Apple GPU (MPS), then CPU. A 64-pixel run is 60 epochs at about 10 to 13 seconds each on a GPU;
 CPU is several times slower. The AWS Batch setup in `infra/terraform` is optional and bills real
-money. To try the trained model without installing anything, use
-[histostate.pilotbio.io](https://histostate.pilotbio.io).
+money.

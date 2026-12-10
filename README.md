@@ -8,8 +8,7 @@ no trainer libraries: the point is to learn every piece, from gradient descent u
 
 *The nine tissue classes the model tells apart, three PathMNIST tiles each at 64x64 pixels.*
 
-**[Try it at histostate.pilotbio.io](https://histostate.pilotbio.io)**: drop in a tile or click an
-example. The model runs in your browser; nothing is uploaded. Or run it locally:
+The website in `frontend/` runs the model in the browser; nothing is uploaded. Or run it locally:
 
 ```bash
 uv run histostate ask tile.png
@@ -85,14 +84,9 @@ The website is static files on Amplify Hosting. The trained model, exported to O
 visitor's browser, so nothing is uploaded and there is no server to pay for. Each merge to `main`
 that touches `frontend/` deploys it.
 
-GitHub shows the diagram as a plain image. The
-[interactive version](https://histostate.pilotbio.io/diagrams/architecture.svg) is on the site:
-hover a box for what it does and why, and click it for its docs or source.
-
 <img src="docs/model.svg" alt="The 64-pixel CNN: a 3 x 64 x 64 tile goes through three blocks of 3x3 convolution, ReLU, and max pooling (32, 64, and 64 filters), shrinking to 64 x 8 x 8, then a linear layer gives 9 scores and softmax turns them into probabilities." width="100%">
 
-93,193 weights in `src/histostate/cnn.py`. The 28-pixel version stops after two blocks. Like the
-diagram above, it has an [interactive version](https://histostate.pilotbio.io/diagrams/model.svg).
+93,193 weights in `src/histostate/cnn.py`. The 28-pixel version stops after two blocks.
 
 ### AWS services
 
@@ -105,7 +99,7 @@ tools, including the ones passed over, is in [`docs/software.md`](docs/software.
 | **EC2** | g4dn.xlarge (NVIDIA T4) and g5.xlarge (A10G) for GPU jobs; c6i, c7i, m6i for CPU | The smallest GPU instances. A T4 trains a 64-pixel epoch in about 10 s. Spot reclaimed both GPU instances mid-run once, so the 64-pixel runs used on-demand. |
 | **ECR** | Stores the training image | Batch pulls it with the instance's IAM (Identity and Access Management) role, so no registry login lives on the instance. |
 | **S3** | Nextflow's working files and the checkpoints and logs | Both the jobs and the laptop read and write it. `work/` expires after 30 days. |
-| **Amplify Hosting and Route 53** | Serves the website at histostate.pilotbio.io | A static site with the model running in the visitor's browser, so there is no server to pay for. GitHub Actions deploys it on each merge through an OIDC (OpenID Connect) role, with no AWS keys stored in GitHub. |
+| **Amplify Hosting and Route 53** | Serves the website | A static site with the model running in the visitor's browser, so there is no server to pay for. GitHub Actions deploys it on each merge through an OIDC (OpenID Connect) role, with no AWS keys stored in GitHub. |
 | **Terraform** (not AWS, but it builds all of the above) | Every resource above, in `infra/terraform` | State in a private, versioned S3 bucket; `terraform test` checks the stack against a mocked provider; a $100 monthly budget alerts on anything tagged `project=histostate`. |
 
 Not AWS, and why: PyTorch and MedMNIST (the model and the data), Nextflow (fans a sweep out into
