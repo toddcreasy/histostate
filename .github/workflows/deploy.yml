@@ -4,14 +4,9 @@ name: deploy
 # (infra/terraform/site/amplify.tf), so this builds the static export and uploads it through the
 # Amplify deployment API, as glia-nav does.
 on:
-  push:
-    branches: [main]
-    paths:
-      - "frontend/**"
-      # The site serves the README's diagrams (frontend/scripts/copy-diagrams.mjs).
-      - "docs/*.svg"
-      - ".github/workflows/deploy.yml"
-  # Deploy by hand, e.g. after a change the path filter skipped.
+  # Manual only since 2026-12-10: the site is shut down and its Amplify app and deploy role
+  # are destroyed, so a push to main would only fail. Re-apply infra/terraform/site and restore
+  # the push trigger from git history to bring it back.
   workflow_dispatch:
 
 # One deploy at a time, and never cancel one midway.
