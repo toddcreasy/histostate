@@ -72,7 +72,7 @@ expires after 30 days) and the images in ECR (10 newest kept).
 
 ## Website
 
-`site/` serves `frontend/` at https://histostate.pilotbio.io. Its Route 53 zone is made in
+`site/` serves `frontend/` on Amplify Hosting. Its Route 53 zone is made in
 `project-template`'s `ops/dns` and delegated from the parent domain at Namecheap with four NS
 records; Amplify writes its certificate and alias records into that zone.
 
